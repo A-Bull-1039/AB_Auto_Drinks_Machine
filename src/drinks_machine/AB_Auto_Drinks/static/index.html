@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Drinks Machine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 1rem;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 1rem;
+      padding: 1rem;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .card:hover {
+      transform: scale(1.03);
+    }
+    .card h2 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.1rem;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: #020617;
+      padding: 2rem;
+      border-radius: 1rem;
+      max-width: 400px;
+      width: 100%;
+    }
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      margin-top: 1rem;
+      background: #22c55e;
+      border: none;
+      border-radius: 0.75rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #475569;
+    }
+    ul {
+      padding-left: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>🍹 Drinks Machine</h1>
+  <div id="cocktailGrid" class="grid"></div>
+
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody"></div>
+      <button id="pourBtn">Pour Spirits</button>
+      <button onclick="closeModal()" style="background:#ef4444">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const grid = document.getElementById('cocktailGrid');
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const pourBtn = document.getElementById('pourBtn');
+
+    let selectedCocktail = null;
+
+    async function loadCocktails() {
+      const res = await fetch('/cocktails');
+      const cocktails = await res.json();
+
+      cocktails.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h2>${c.name}</h2>`;
+        card.onclick = () => openModal(c);
+        grid.appendChild(card);
+      });
+    }
+
+    function openModal(cocktail) {
+      selectedCocktail = cocktail;
+      modalTitle.textContent = cocktail.name;
+      modalBody.innerHTML = `
+        <p><strong>Spirits:</strong></p>
+        <ul>${cocktail.spirits.map(s => `<li>${s}</li>`).join('')}</ul>
+        <p><strong>Glass:</strong> ${cocktail.glass || 'Any'}</p>
+        <p><strong>Mixers:</strong></p>
+        <ul>${(cocktail.mixers || []).map(m => `<li>${m}</li>`).join('')}</ul>
+        <p><strong>Garnish:</strong> ${cocktail.garnish || 'None'}</p>
+      `;
+      modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+      selectedCocktail = null;
+    }
+
+    pourBtn.onclick = async () => {
+      if (!selectedCocktail) return;
+      pourBtn.disabled = true;
+      pourBtn.textContent = 'Pouring...';
+
+      const res = await fetch(`/make/${encodeURIComponent(selectedCocktail.name)}`, {
+        method: 'POST'
+      });
+      const result = await res.json();
+
+      modalBody.innerHTML = `
+        <p><strong>Use:</strong> ${result.instructions.glass}</p>
+        <p><strong>Add mixers:</strong></p>
+        <ul>${result.instructions.mixers.map(m => `<li>${m}</li>`).join('')}</ul>
+        <p><strong>Garnish:</strong> ${result.instructions.garnish || 'None'}</p>
+      `;
+
+      pourBtn.textContent = 'Done';
+    };
+
+    loadCocktails();
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+cocktails:
+  - name: Margarita
+    spirits:
+      - Tequila
+      - Triple Sec
+    mixers:
+      - Lime Juice
+    garnish: Salt Rim
+    glass: Coupe
+
+  - name: Cuba Libre
+    spirits:
+      - White Rum
+    mixers:
+      - Cola
+      - Lime Juice
+    garnish: Lime
+    glass: Highball
+
+  - name: Gin and Tonic
+    spirits:
+      - Gin
+    mixers:
+      - Tonic Water
+    garnish: Lime
+    glass: Highball
+
+  - name: Vodka Soda
+    spirits:
+      - Vodka
+    mixers:
+      - Soda Water
+    garnish: Lime
+    glass: Highball
+
+  - name: Daiquiri
+    spirits:
+      - White Rum
+    mixers:
+      - Lime Juice
+      - Simple Syrup
+    garnish: Lime
+    glass: Coupe
